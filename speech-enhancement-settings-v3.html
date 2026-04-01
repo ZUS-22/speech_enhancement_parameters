@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech Enhancement Settings V3 - Sanas Portal V3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ========== TOP BAR ========== */
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 48px; padding: 0 16px; background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        }
+        .top-bar-left { display: flex; align-items: center; gap: 12px; }
+        .hamburger { width: 20px; height: 20px; display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer; }
+        .hamburger span { display: block; width: 16px; height: 1.5px; background: #525252; }
+        .sanas-logo { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 700; color: #1a1a1a; text-decoration: none; }
+        .sanas-logo svg { width: 22px; height: 22px; }
+        .breadcrumb { display: flex; align-items: center; gap: 6px; margin-left: 16px; font-size: 13px; color: #525252; }
+        .breadcrumb a { color: #525252; text-decoration: none; }
+        .breadcrumb a:hover { color: #1a1a1a; }
+        .breadcrumb .separator { color: #a3a3a3; font-size: 11px; }
+        .breadcrumb .current { display: flex; align-items: center; gap: 4px; }
+        .breadcrumb .dropdown-arrow { font-size: 10px; color: #a3a3a3; }
+        .top-bar-right { display: flex; align-items: center; gap: 16px; }
+        .notification-bell { width: 20px; height: 20px; color: #525252; cursor: pointer; }
+        .user-avatar { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: #525252; }
+        .avatar-circle { width: 28px; height: 28px; border-radius: 50%; background: #e8d5f5; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #7c3aed; }
+
+        /* ========== LAYOUT ========== */
+        .main-layout { display: flex; height: calc(100vh - 48px); margin-top: 48px; }
+
+        /* ========== GROUP SIDEBAR ========== */
+        .group-sidebar { width: 180px; min-width: 180px; background: #fff; border-right: 1px solid #e5e5e5; display: flex; flex-direction: column; overflow-y: auto; }
+        .group-search { padding: 12px 12px 8px; }
+        .group-search input { width: 100%; padding: 6px 10px 6px 28px; font-size: 12px; border: 1px solid #e5e5e5; border-radius: 4px; background: #fff; color: #1a1a1a; outline: none; background-image: url("data:image/svg+xml,%3Csvg width='14' height='14' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='11' cy='11' r='7' stroke='%23a3a3a3' stroke-width='2'/%3E%3Cpath d='M16 16L20 20' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 8px center; }
+        .group-search input:focus { border-color: #a3a3a3; }
+        .group-account { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; }
+        .group-account-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+        .group-account-id { font-size: 11px; color: #a3a3a3; }
+        .group-tree { padding: 4px 0; flex: 1; overflow-y: auto; }
+        .group-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; font-size: 12px; color: #525252; cursor: pointer; transition: background 0.15s; }
+        .group-item:hover { background: #f5f5f5; }
+        .group-item.active { background: #f0f0f0; color: #1a1a1a; font-weight: 500; }
+        .group-item.indent-1 { padding-left: 24px; }
+        .group-item.indent-2 { padding-left: 36px; }
+        .group-item .chevron { font-size: 10px; color: #a3a3a3; }
+        .group-item .folder-icon { margin-right: 6px; font-size: 13px; color: #a3a3a3; }
+        .group-item-left { display: flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tree-section-label { padding: 8px 12px 4px; font-size: 11px; color: #a3a3a3; cursor: pointer; }
+
+        /* ========== CONTENT AREA ========== */
+        .content-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .gradient-banner { height: 48px; background: linear-gradient(135deg, #10b981 0%, #34d399 30%, #6ee7b7 50%, #a7f3d0 70%, #d1fae5 85%, #f0fdf4 100%); position: relative; display: flex; align-items: center; justify-content: center; }
+        .top-nav { position: absolute; display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 24px; padding: 4px 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .top-nav a { display: flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 13px; color: #525252; text-decoration: none; border-radius: 20px; transition: all 0.15s; }
+        .top-nav a:hover { background: #f5f5f5; }
+        .top-nav a.active { background: #f5f5f5; color: #1a1a1a; font-weight: 500; }
+        .top-nav a svg { width: 16px; height: 16px; }
+        .sanas-help-badge { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: #10b981; color: #fff; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 4px; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+        /* ========== SETTINGS ========== */
+        .settings-layout { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .settings-header { padding: 20px 24px 0; background: #fff; }
+        .settings-title { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 16px; }
+        .settings-tabs { display: flex; border-bottom: 1px solid #e5e5e5; }
+        .settings-tab { padding: 10px 16px; font-size: 13px; color: #737373; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; text-decoration: none; }
+        .settings-tab:hover { color: #525252; }
+        .settings-tab.active { color: #3b82f6; border-bottom-color: #3b82f6; font-weight: 500; }
+        .settings-body { flex: 1; display: flex; overflow: hidden; }
+
+        /* ========== SETTINGS NAV ========== */
+        .settings-nav { width: 190px; min-width: 190px; background: #fff; border-right: 1px solid #e5e5e5; padding: 16px 0; overflow-y: auto; }
+        .nav-category { margin-bottom: 8px; }
+        .nav-category-label { padding: 6px 16px; font-size: 12px; font-weight: 600; color: #1a1a1a; display: flex; align-items: center; gap: 4px; }
+        .nav-category-label .info-icon-small { width: 14px; height: 14px; border: 1px solid #d4d4d4; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #a3a3a3; font-weight: 600; }
+        .nav-item { display: block; padding: 5px 16px 5px 24px; font-size: 13px; color: #525252; text-decoration: none; cursor: pointer; transition: all 0.15s; }
+        .nav-item:hover { color: #1a1a1a; background: #fafafa; }
+        .nav-item.active { color: #1a1a1a; font-weight: 500; background: #f0f0f0; border-radius: 4px; margin: 0 8px; padding-left: 16px; }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content { flex: 1; overflow-y: auto; padding: 24px 32px; background: #f5f5f5; }
+        .products-label { font-size: 11px; font-weight: 600; color: #a3a3a3; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+        .content-card { background: #fff; border-radius: 8px; padding: 28px 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #e5e5e5; }
+
+        /* ========== SE STYLES ========== */
+        .se-title { font-size: 18px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+        .se-subtitle { font-size: 13px; color: #737373; margin-bottom: 24px; }
+        .se-section-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+        .se-section-desc { font-size: 13px; color: #737373; margin-bottom: 16px; }
+        .se-divider { border: none; border-top: 1px solid #e5e5e5; margin: 24px 0; }
+
+        .config-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .config-title { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+        .config-meta { font-size: 11px; color: #a3a3a3; }
+        .config-refresh { width: 16px; height: 16px; color: #a3a3a3; cursor: pointer; }
+
+        /* Form field */
+        .form-field { position: relative; margin-bottom: 16px; }
+        .form-field label { position: absolute; top: -8px; left: 10px; background: #fff; padding: 0 4px; font-size: 11px; color: #737373; z-index: 1; }
+        .form-field select { width: 100%; padding: 12px 36px 12px 14px; font-size: 13px; border: 1px solid #d4d4d4; border-radius: 4px; background: #fff; color: #1a1a1a; cursor: pointer; appearance: none; outline: none; font-family: inherit; background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23737373' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+        .form-field select:hover { border-color: #a3a3a3; }
+        .form-field select:focus { border-color: #3b82f6; }
+        .form-helper { font-size: 11px; color: #a3a3a3; margin-top: 6px; }
+
+        /* Toggle */
+        .toggle-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+        .toggle-switch { position: relative; width: 44px; min-width: 44px; height: 24px; margin-top: 1px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #d4d4d4; transition: 0.25s; border-radius: 24px; }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: 0.25s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .toggle-switch input:checked + .toggle-slider { background-color: #1a1a1a; }
+        .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+        .toggle-label { font-size: 13px; font-weight: 500; color: #1a1a1a; }
+        .toggle-description { font-size: 12px; color: #737373; margin-top: 2px; line-height: 1.5; }
+
+        /* Lock */
+        .lock-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+        .lock-row .toggle-switch { width: 40px; min-width: 40px; height: 22px; }
+        .lock-row .toggle-slider:before { height: 16px; width: 16px; }
+        .lock-row .toggle-switch input:checked + .toggle-slider:before { transform: translateX(18px); }
+        .lock-label { font-size: 13px; color: #525252; display: flex; align-items: center; gap: 4px; }
+        .info-icon { width: 16px; height: 16px; border: 1px solid #d4d4d4; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #a3a3a3; font-weight: 600; cursor: help; }
+        .release-notes-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #1a1a1a; text-decoration: none; border: 1px solid #d4d4d4; padding: 8px 14px; border-radius: 4px; background: white; cursor: pointer; transition: all 0.15s; font-family: inherit; margin-top: 12px; }
+        .release-notes-btn:hover { background: #fafafa; border-color: #a3a3a3; }
+        .footer-row { display: flex; align-items: center; gap: 16px; }
+        .tooltip-wrapper { position: relative; display: inline-flex; }
+        .tooltip-wrapper:hover .tooltip-text { display: block; }
+        .tooltip-text { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #1a1a1a; color: #fff; font-size: 11px; padding: 6px 10px; border-radius: 4px; white-space: nowrap; z-index: 10; font-weight: 400; }
+        .tooltip-text::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: #1a1a1a; }
+
+        /* Advanced */
+        .advanced-section { border-left: 2px solid #e5e5e5; padding-left: 16px; margin-top: 8px; }
+        .advanced-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; padding: 4px 0; }
+        .advanced-toggle .chevron { font-size: 11px; color: #737373; transition: transform 0.2s; }
+        .advanced-toggle .chevron.open { transform: rotate(90deg); }
+        .advanced-toggle span:last-child { font-size: 12px; font-weight: 500; color: #525252; }
+        .advanced-content { display: none; margin-top: 8px; }
+        .advanced-content.visible { display: block; }
+        .advanced-param-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: #fafafa; border-radius: 6px; border: 1px solid #f0f0f0; }
+        .advanced-param-card .toggle-switch { width: 38px; min-width: 38px; height: 20px; margin-top: 1px; }
+        .advanced-param-card .toggle-slider:before { height: 14px; width: 14px; }
+        .advanced-param-card .toggle-switch input:checked + .toggle-slider:before { transform: translateX(18px); }
+        .advanced-param-label { font-size: 12px; font-weight: 500; color: #1a1a1a; }
+        .advanced-param-desc { font-size: 11px; color: #737373; margin-top: 2px; line-height: 1.5; }
+        .advanced-empty { font-size: 12px; color: #a3a3a3; font-style: italic; padding: 12px 14px; background: #fafafa; border-radius: 6px; border: 1px solid #f0f0f0; }
+
+        /* Mode cards */
+        .mode-cards { display: flex; gap: 12px; margin-bottom: 16px; }
+        .mode-card { flex: 1; padding: 14px 16px; border: 2px solid #e5e5e5; border-radius: 6px; cursor: pointer; background: #fff; transition: all 0.15s; }
+        .mode-card:hover { border-color: #a3a3a3; }
+        .mode-card.selected { border-color: #1a1a1a; background: #fafafa; }
+        .mode-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .radio-circle { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #d4d4d4; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: border-color 0.15s; }
+        .mode-card.selected .radio-circle { border-color: #1a1a1a; }
+        .radio-dot { width: 8px; height: 8px; border-radius: 50%; background: transparent; transition: background 0.15s; }
+        .mode-card.selected .radio-dot { background: #1a1a1a; }
+        .mode-card-title { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+        .mode-card-desc { font-size: 12px; color: #737373; line-height: 1.5; }
+        .recommendation-hint { display: none; font-size: 12px; color: #737373; background: #fafafa; padding: 8px 12px; border-radius: 4px; border-left: 3px solid #d4d4d4; margin-bottom: 16px; }
+        .recommendation-hint.visible { display: block; }
+        .mic-detection { margin-bottom: 16px; }
+        .mic-detection.hidden { display: none; }
+
+        /* Inbound content */
+        .inbound-content { transition: opacity 0.2s; }
+        .inbound-content.disabled { opacity: 0.4; pointer-events: none; }
+
+        /* Same model row */
+        .same-model-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .same-model-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: #1a1a1a; cursor: pointer; }
+        .same-model-row label { font-size: 12px; color: #525252; cursor: pointer; }
+
+        .using-outbound-note { font-size: 11px; color: #a3a3a3; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .using-outbound-note svg { width: 14px; height: 14px; color: #a3a3a3; flex-shrink: 0; }
+
+        .inbound-model-field { margin-bottom: 12px; }
+        .inbound-model-field.hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <div class="hamburger"><span></span><span></span><span></span></div>
+            <a class="sanas-logo" href="#">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 8c0-2 1-4 4-4s4 2 4 4-2 3-4 4c-3 1-4 2-4 4s1 4 4 4 4-2 4-4" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 8c0-2 1-4 4-4s4 2 4 4-2 3-4 4c-3 1-4 2-4 4s1 4 4 4 4-2 4-4" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/></svg>
+                sanas
+            </a>
+            <div class="breadcrumb">
+                <span class="separator">›</span><a href="#">Sanas</a>
+                <span class="separator">›</span><a href="#">Direct CX</a>
+                <span class="separator">›</span><span class="current">Atlantic Quantu... <span class="dropdown-arrow">▾</span></span>
+            </div>
+        </div>
+        <div class="top-bar-right">
+            <svg class="notification-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <div class="user-avatar"><div class="avatar-circle">Z</div><span>Zupudi.uday@sa...</span></div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <!-- GROUP SIDEBAR -->
+        <div class="group-sidebar">
+            <div class="group-search"><input type="text" placeholder="Search Groups..."></div>
+            <div class="group-account"><div class="group-account-name">Sanas</div><div class="group-account-id">Account ID: SANAS</div></div>
+            <div class="group-tree">
+                <div class="group-item"><span class="group-item-left"><span class="folder-icon">📁</span> Direct CX</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> ADM Value</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> All Accounts</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> Alorica Inc.</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> Alvin-CX-Test</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> Aravind.ntt Firsts...</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> Arietis Health</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> Arise Virtual Solu...</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1"><span class="group-item-left"><span class="folder-icon">📁</span> Astra Global</span><span class="chevron">›</span></div>
+                <div class="group-item indent-1 active"><span class="group-item-left"><span class="folder-icon">📁</span> Atlantic Quantu...</span><span class="chevron">›</span></div>
+                <div class="group-item indent-2"><span class="group-item-left"><span class="folder-icon">📁</span> Bread Financial</span><span class="chevron">›</span></div>
+                <div class="tree-section-label">⌄ See more</div>
+                <div class="group-item"><span class="group-item-left"><span class="folder-icon">📁</span> Self Serve</span><span class="chevron">›</span></div>
+            </div>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div class="content-area">
+            <div class="gradient-banner">
+                <div class="top-nav">
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Home</a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Groups & Users</a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg> Reports</a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg> Get Sanas</a>
+                    <a href="#" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg> Settings</a>
+                </div>
+                <div class="sanas-help-badge">Sanas Help <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></div>
+            </div>
+
+            <div class="settings-layout">
+                <div class="settings-header">
+                    <h1 class="settings-title">Settings</h1>
+                    <div class="settings-tabs">
+                        <a class="settings-tab" href="#">Feature Management</a>
+                        <a class="settings-tab active" href="#">Configuration</a>
+                    </div>
+                </div>
+
+                <div class="settings-body">
+                    <div class="settings-nav">
+                        <div class="nav-category"><div class="nav-category-label">Account Details <span class="info-icon-small">i</span></div><a class="nav-item" href="#">Account Information</a><a class="nav-item" href="#">Subscriptions</a></div>
+                        <div class="nav-category"><div class="nav-category-label">Account Settings <span class="info-icon-small">i</span></div><a class="nav-item" href="#">Timezone</a></div>
+                        <div class="nav-category"><div class="nav-category-label">Platform Authentication</div><a class="nav-item" href="#">Application Authentication</a><a class="nav-item" href="#">Portal Authentication</a></div>
+                        <div class="nav-category"><div class="nav-category-label">Products <span class="info-icon-small">i</span></div><a class="nav-item" href="#">Accent Translation</a><a class="nav-item" href="#">Noise Cancellation</a><a class="nav-item active" href="#">Speech Enhancement</a></div>
+                        <div class="nav-category"><div class="nav-category-label">Desktop Application <span class="info-icon-small">i</span></div><a class="nav-item" href="#">Application Version</a><a class="nav-item" href="#">Application Settings</a><a class="nav-item" href="#">Experimental Features</a><a class="nav-item" href="#">Download Preferences</a></div>
+                        <div class="nav-category"><div class="nav-category-label">Authentication <span class="info-icon-small">i</span></div><a class="nav-item" href="#">SSO Settings</a></div>
+                    </div>
+
+                    <!-- ==================== MAIN CONTENT ==================== -->
+                    <div class="main-content">
+                        <div class="products-label">PRODUCTS</div>
+
+                        <div class="content-card">
+                            <div class="se-title">Speech Enhancement</div>
+                            <div class="se-subtitle">Manage speech enhancement settings for this group</div>
+
+                            <div class="config-header">
+                                <span class="config-title">Speech Enhancement Configuration</span>
+                                <span class="config-meta">Last updated: Mar 28, 2026 | Max Noson</span>
+                                <svg class="config-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                            </div>
+
+                            <!-- ===== OUTBOUND SECTION (always active, comes first) ===== -->
+                            <div class="se-section-title">Outbound Speech Enhancement</div>
+                            <div class="se-section-desc">Enhance audio sent by application users to callers, reducing background noise and clarifying voice.</div>
+
+                            <!-- Outbound Model -->
+                            <div class="form-field" style="max-width: 100%; margin-bottom: 6px;">
+                                <label>Outbound Model Version</label>
+                                <select id="outbound-model-select">
+                                    <option>Speech Enhancement 2.1.0</option>
+                                    <option>Speech Enhancement 2.0.0</option>
+                                    <option>Speech Enhancement 1.1.0</option>
+                                </select>
+                            </div>
+                            <div class="form-helper" style="margin-bottom: 18px;">Min. App version required: 6.2.10</div>
+
+                            <!-- Enhancement Mode -->
+                            <div style="margin-bottom: 8px;">
+                                <div style="font-size: 12px; font-weight: 500; color: #525252; margin-bottom: 8px;">Enhancement Mode</div>
+                                <div class="mode-cards">
+                                    <div class="mode-card selected" id="vi-card" onclick="selectMode('vi')">
+                                        <div class="mode-card-header">
+                                            <div class="radio-circle"><div class="radio-dot"></div></div>
+                                            <div class="mode-card-title">Voice Isolation</div>
+                                        </div>
+                                        <div class="mode-card-desc">Focuses on the application user's voice only, filtering out background noise and other sounds. Recommended for application users using headsets or personal microphones.</div>
+                                    </div>
+                                    <div class="mode-card" id="std-card" onclick="selectMode('std')">
+                                        <div class="mode-card-header">
+                                            <div class="radio-circle"><div class="radio-dot"></div></div>
+                                            <div class="mode-card-title">Standard</div>
+                                        </div>
+                                        <div class="mode-card-desc">Processes audio from the surrounding environment rather than a single speaker. Use this for shared workstations, open desk setups, or when application users aren't using personal headsets.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="recommendation-hint" id="recommendation-hint">
+                                Not sure? <strong>Voice Isolation</strong> works best for most contact center application users.
+                            </div>
+
+                            <div class="mic-detection" id="mic-detection">
+                                <div class="form-field" style="max-width: 50%;">
+                                    <label>Microphone Detection</label>
+                                    <select>
+                                        <option>Auto — Detects headset type automatically</option>
+                                        <option>Headset Mic — For headsets with boom microphones</option>
+                                        <option>Built-in Mic — For laptop or non-boom microphones</option>
+                                    </select>
+                                </div>
+                                <div class="form-helper" style="margin-top: -10px; margin-bottom: 16px;">Auto is recommended for most setups.</div>
+                            </div>
+
+                            <!-- Outbound Advanced -->
+                            <div class="advanced-section" style="margin-left: 0;">
+                                <div class="advanced-toggle" id="outbound-advanced-toggle">
+                                    <span class="chevron">›</span>
+                                    <span>Advanced Parameters</span>
+                                </div>
+                                <div class="advanced-content" id="outbound-advanced-content">
+                                    <div class="advanced-empty">No advanced parameters configured yet.</div>
+                                </div>
+                            </div>
+
+                            <hr class="se-divider">
+
+                            <!-- ===== INBOUND SECTION (optional, toggle-able) ===== -->
+                            <div class="toggle-row">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="inbound-toggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div>
+                                    <div class="toggle-label">Inbound Speech Enhancement</div>
+                                    <div class="toggle-description">Enhance audio received by application users from callers. When disabled, caller audio passes through unprocessed.</div>
+                                </div>
+                            </div>
+
+                            <div class="inbound-content" id="inbound-content">
+                                <!-- Same model checkbox -->
+                                <div class="same-model-row">
+                                    <input type="checkbox" id="same-model-checkbox" checked>
+                                    <label for="same-model-checkbox">Use same model as outbound</label>
+                                </div>
+
+                                <!-- Using outbound note (when checked) -->
+                                <div class="using-outbound-note" id="using-outbound-note">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+                                    Using <strong>&nbsp;Speech Enhancement 2.1.0&nbsp;</strong> (same as outbound)
+                                </div>
+
+                                <!-- Inbound model dropdown (when unchecked) -->
+                                <div class="inbound-model-field hidden" id="inbound-model-field">
+                                    <div class="form-field" style="max-width: 100%; margin-bottom: 6px;">
+                                        <label>Inbound Model Version</label>
+                                        <select>
+                                            <option>Speech Enhancement 2.1.0</option>
+                                            <option>Speech Enhancement 2.0.0</option>
+                                            <option>Speech Enhancement 1.1.0</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-helper" style="margin-bottom: 12px;">Min. App version required: 6.2.10</div>
+                                </div>
+
+                                <!-- Inbound Advanced -->
+                                <div class="advanced-section" style="margin-left: 0;">
+                                    <div class="advanced-toggle" id="inbound-advanced-toggle">
+                                        <span class="chevron">›</span>
+                                        <span>Advanced Parameters</span>
+                                    </div>
+                                    <div class="advanced-content" id="inbound-advanced-content">
+                                        <div class="advanced-param-card">
+                                            <label class="toggle-switch">
+                                                <input type="checkbox" checked>
+                                                <span class="toggle-slider"></span>
+                                            </label>
+                                            <div>
+                                                <div class="advanced-param-label">Allow Ringtones and Hold Music</div>
+                                                <div class="advanced-param-desc">Ensure ringtones and hold music play normally without being affected by speech enhancement processing.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="se-divider">
+
+                            <!-- ===== FOOTER ===== -->
+                            <div class="footer-row">
+                                <div class="lock-row">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="lock-label">
+                                        Lock Configuration
+                                        <span class="tooltip-wrapper">
+                                            <span class="info-icon">i</span>
+                                            <span class="tooltip-text">Prevent sub-groups from customizing these settings</span>
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                            <button class="release-notes-btn" onclick="alert('Speech Enhancement Release Notes would open here')">
+                                Model Release Notes&nbsp;&nbsp;→
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inboundToggle = document.getElementById('inbound-toggle');
+        const inboundContent = document.getElementById('inbound-content');
+        const sameModelCheckbox = document.getElementById('same-model-checkbox');
+        const usingOutboundNote = document.getElementById('using-outbound-note');
+        const inboundModelField = document.getElementById('inbound-model-field');
+        const outboundModelSelect = document.getElementById('outbound-model-select');
+
+        // Inbound toggle
+        inboundToggle.addEventListener('change', () => {
+            inboundContent.classList.toggle('disabled', !inboundToggle.checked);
+        });
+
+        // Same model checkbox
+        sameModelCheckbox.addEventListener('change', () => {
+            if (sameModelCheckbox.checked) {
+                usingOutboundNote.style.display = 'flex';
+                inboundModelField.classList.add('hidden');
+            } else {
+                usingOutboundNote.style.display = 'none';
+                inboundModelField.classList.remove('hidden');
+            }
+        });
+
+        // Sync "using" note when outbound model changes
+        outboundModelSelect.addEventListener('change', () => {
+            const name = outboundModelSelect.options[outboundModelSelect.selectedIndex].text;
+            usingOutboundNote.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+                Using <strong>&nbsp;${name}&nbsp;</strong> (same as outbound)
+            `;
+        });
+
+        // Advanced toggles
+        function setupAdvancedToggle(toggleId, contentId) {
+            const toggle = document.getElementById(toggleId);
+            const content = document.getElementById(contentId);
+            toggle.addEventListener('click', () => {
+                const chevron = toggle.querySelector('.chevron');
+                const isOpen = content.classList.contains('visible');
+                content.classList.toggle('visible', !isOpen);
+                chevron.classList.toggle('open', !isOpen);
+            });
+        }
+
+        setupAdvancedToggle('inbound-advanced-toggle', 'inbound-advanced-content');
+        setupAdvancedToggle('outbound-advanced-toggle', 'outbound-advanced-content');
+
+        // Mode selection
+        function selectMode(mode) {
+            const viCard = document.getElementById('vi-card');
+            const stdCard = document.getElementById('std-card');
+            const micDetection = document.getElementById('mic-detection');
+            const recHint = document.getElementById('recommendation-hint');
+
+            if (mode === 'vi') {
+                viCard.classList.add('selected');
+                stdCard.classList.remove('selected');
+                micDetection.classList.remove('hidden');
+                recHint.classList.remove('visible');
+            } else {
+                stdCard.classList.add('selected');
+                viCard.classList.remove('selected');
+                micDetection.classList.add('hidden');
+                recHint.classList.add('visible');
+            }
+        }
+    </script>
+</body>
+</html>
